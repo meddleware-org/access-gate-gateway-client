@@ -67,7 +67,7 @@ Every file has a header and every declaration a TSDoc comment (private declarati
 
 - The audit: [`docs/audit/access-gate-gateway-client-audit.md`](docs/audit/access-gate-gateway-client-audit.md).
 - How to propose a change: [`CONTRIBUTING.md`](CONTRIBUTING.md).
-- Consumers: `access-gate-gateway` (`gateway-workers` at `^0.0.22`, `worker` at exactly `0.0.22`), `walrus-storage-client`, `docs-site` and `dev-site` (all `^0.0.22`); release them after
+- Consumers: `access-gate-gateway` (`gateway-workers` on a caret range, `worker` on the exact version), `walrus-storage-client`, `docs-site` and `dev-site` (ranges are in their own `package.json`); release them after
   this package. The chain reads and the builders: `access-gate-client`.
 
 ## Interoperability

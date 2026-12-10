@@ -19,7 +19,7 @@ const msg = (c: unknown) => personalMessage(c as AccessMessageContext)
 /** True if the Sui SDK accepts `signature` as `address`'s personal-message signature over the message for `context` (the independent verifier). */
 async function verifies(address: string, signature: string, context: unknown): Promise<boolean> {
   try {
-    await verifyPersonalMessageSignature(msg(context), signature, { address })
+    await verifyPersonalMessageSignature(msg(context), signature, { address, offline: true })
     return true
   } catch {
     // The SDK throws on any invalid signature; for these tests "throws" means "refused".

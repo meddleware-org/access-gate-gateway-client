@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.24] - 2026-12-10
+
+### Changed
+
+- Development dependency `@mysten/sui` is `^3.1.1` (the package has no peer on it); the independent verifier in `tests/vectors.test.ts` passes `offline: true`, which the SDK's personal-message verification asks for when no client is given. Type-check, 159 tests, build and lint pass (FU-0229, D169).
+
+### Fixed
+
+- Spelling (D117, FU-0064): The package `author` reads `Meddleware` (it read `MeddleWare`).
+
 ## [0.0.23] - 2026-11-27
 
 ### Changed
