@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.25] - 2026-12-12
+
+### Added
+
+- `fetchChallenge` asks for `Accept: application/problem+json` (RFC 9457; gateways from 0.0.41 answer an error in that form, older ones in the legacy `{ error, code }` body) and throws the new exported `ChallengeError` for a non-2xx answer: `status`, and `detail` and `code` read from either form with `parseGatewayError` (a conflict code this version knows survives, anything else is dropped). The message stays `challenge request failed: <status>` with the gateway's sentence after a colon when it sent one; a body that is not a gateway error (an edge's HTML page, an oversized body) leaves just the status (FU-0278, D178).
+
 ## [0.0.24] - 2026-12-10
 
 ### Changed

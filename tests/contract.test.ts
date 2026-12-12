@@ -24,4 +24,11 @@ describe('parseGatewayError', () => {
     expect(GATEWAY_STATUS.methodNotAllowed).toBe(405)
     expect(GATEWAY_STATUS.loopDetected).toBe(508)
   })
+
+  // The problem form (RFC 9457) keeps the legacy members as extensions, so the same reader serves both forms of an error.
+  it('reads the legacy members of a problem document', () => {
+    const problem = { type: 'about:blank', title: 'Conflict', status: 409, detail: 'busy', error: 'busy', code: 'leased' }
+    expect(parseGatewayError(problem)).toEqual({ error: 'busy', code: 'leased' })
+    expect(parseGatewayError({ ...problem, code: 'unknown-code' })).toEqual({ error: 'busy' })
+  })
 })

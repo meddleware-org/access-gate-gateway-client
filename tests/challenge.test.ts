@@ -5,7 +5,7 @@
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
-import { fetchChallenge } from '../src/challenge.js'
+import { ChallengeError, fetchChallenge } from '../src/challenge.js'
 
 // Undo every spy after each test; the stubbed globals are removed where a test needs the real `fetch`.
 afterEach(() => vi.restoreAllMocks())
@@ -200,5 +200,36 @@ describe('fetchChallenge against a real HTTP server', () => {
       await s.close()
       await other.close()
     }
+  })
+
+  // FU-0278 (D178): the client asks for the problem form, and reads the gateway's reason from either form of an error.
+  it('asks for application/problem+json and reads an error from the problem document', async () => {
+    const spy = vi.fn(async () =>
+      new Response(JSON.stringify({ type: 'about:blank', title: 'Too Many Requests', status: 429, detail: 'rate limit exceeded', error: 'rate limit exceeded' }), {
+        status: 429,
+        headers: { 'content-type': 'application/problem+json' },
+      }),
+    )
+    vi.stubGlobal('fetch', spy)
+    const e = await fetchChallenge('https://gw.example').catch((x: unknown) => x)
+    expect(e).toBeInstanceOf(ChallengeError)
+    expect(e).toMatchObject({ status: 429, detail: 'rate limit exceeded', message: 'challenge request failed: 429: rate limit exceeded' })
+    expect(spy).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ headers: { accept: 'application/problem+json, application/json;q=0.9' } }))
+  })
+
+  // A gateway that has not learned the problem form still answers {error, code}; a conflict code this version knows survives, an unknown one does not.
+  it('reads the legacy error body too, and keeps only known codes', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ error: 'busy', code: 'leased' }), { status: 409 })))
+    expect(await fetchChallenge('https://gw.example').catch((x: unknown) => x)).toMatchObject({ status: 409, detail: 'busy', code: 'leased' })
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ error: 'x', code: 'made-up' }), { status: 409 })))
+    expect(await fetchChallenge('https://gw.example').catch((x: unknown) => x)).toMatchObject({ status: 409, detail: 'x', code: undefined })
+  })
+
+  // An edge's HTML page or an oversized body leaves just the status, as before.
+  it('keeps just the status when the body is not a gateway error', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('<html>bad gateway</html>', { status: 502 })))
+    const e = (await fetchChallenge('https://gw.example').catch((x: unknown) => x)) as ChallengeError
+    expect(e.message).toBe('challenge request failed: 502')
+    expect(e.detail).toBeUndefined()
   })
 })

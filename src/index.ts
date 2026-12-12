@@ -14,7 +14,7 @@
 // The wire types: a challenge, a proof, the data a signed message binds, and the networks a gateway can serve.
 export type { Challenge, AccessProof, AccessMessageContext, SuiNetwork } from './types.js'
 // Step 1 of the protocol: ask a gateway for a challenge.
-export { fetchChallenge } from './challenge.js'
+export { fetchChallenge, ChallengeError } from './challenge.js'
 // Step 2: build the message the wallet signs, sign it and encode the proof; the checks (`isNonce`, `isTransactionDigest`) are exported for UIs that validate early.
 export {
   ACCESS_MESSAGE_VERSION,
